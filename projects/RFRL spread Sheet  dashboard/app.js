@@ -53,12 +53,36 @@ const state = {
     }
 };
 
+function isValidDataRow(slNo, circle, division, name) {
+    if (!/^\d+$/.test(slNo)) return false;
+    const c = (circle || '').trim();
+    const d = (division || '').trim();
+    const n = (name || '').trim();
+    if (!c && !d && !n) return false; // Exclude blank rows (e.g. #1723)
+    const combined = `${slNo} ${c} ${d} ${n}`;
+    if (/\b(sub\s*total|grand\s*total|total)\b/i.test(combined)) return false; // Exclude any subtotal/total rows
+    return true;
+}
+
+function filterValidUniqueRecords(records) {
+    const out = [];
+    const seen = new Set();
+    for (const r of (records || [])) {
+        const sl = String(r.slNo || '').replace(/\.0$/, '').trim();
+        if (!isValidDataRow(sl, r.circle, r.division, r.name)) continue;
+        if (seen.has(sl)) continue;
+        seen.add(sl);
+        out.push({ ...r, slNo: sl });
+    }
+    return out;
+}
+
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Load initial default snapshot if available
     if (window.DEFAULT_DATA) {
-        state.data.rf = window.DEFAULT_DATA.rf || [];
-        state.data.rl = window.DEFAULT_DATA.rl || [];
+        state.data.rf = filterValidUniqueRecords(window.DEFAULT_DATA.rf || []);
+        state.data.rl = filterValidUniqueRecords(window.DEFAULT_DATA.rl || []);
         state.lastSyncTime = new Date();
         state.dataFingerprint = generateFingerprint(state.data);
     }
@@ -486,7 +510,7 @@ function renderKPICards() {
         const nArea = parseNumericArea(item.notifiedArea); // Column E: Notified Area (Ha)
         const cArea = parseNumericArea(item.controlArea);  // Column F: Area under control of Division (Ha) / Approved Area
         const pArea = parseNumericArea(item.polygonArea);  // Column K: Polygon Area (Ha)
-        totalNotifiedArea += nArea;
+        totalNotifiedArea += cArea; // Use Column F (Control Area) so shared RFs across divisions are never double-counted
         totalPolygonArea += pArea;
 
         const remarksUpper = (item.remarks || '').toUpperCase();
@@ -1166,16 +1190,20 @@ function parseGvizTableToRecords(table, sheetType) {
         const c = row.c;
         const slNoVal = c[0] ? (c[0].f || String(c[0].v || '')).trim() : '';
 
-        // Ignore header rows or non-numeric serial numbers and ensure each block is only counted once
+        // Ignore header rows, blank rows, subtotal/total rows, and ensure each block is only counted once
         if (/^\d+(\.0)?$/.test(slNoVal) || /^\d+$/.test(slNoVal)) {
             const cleanSlNo = slNoVal.replace(/\.0$/, '');
+            const circleVal = getCellValue(c[1]);
+            const divVal = getCellValue(c[2]);
+            const nameVal = getCellValue(c[3]);
+            if (!isValidDataRow(cleanSlNo, circleVal, divVal, nameVal)) return;
             if (seenSlNos.has(cleanSlNo)) return; // Avoid duplicate serial numbers or subtotals
             seenSlNos.add(cleanSlNo);
             records.push({
                 slNo: cleanSlNo,
-                circle: getCellValue(c[1]),
-                division: getCellValue(c[2]),
-                name: getCellValue(c[3]),
+                circle: circleVal,
+                division: divVal,
+                name: nameVal,
                 notifiedArea: getCellValue(c[4]),
                 controlArea: getCellValue(c[5]),
                 revisedName: getCellValue(c[6]),
@@ -1223,15 +1251,19 @@ function parseCsvToRecords(csvText, sheetType) {
         if (!fields || fields.length < 4) continue;
 
         const firstCol = String(fields[0]).trim();
-        // Identify data rows by serial number pattern and count each block only once
+        // Identify data rows by serial number pattern, exclude blank/subtotal rows, and count each block only once
         if (/^\d+$/.test(firstCol)) {
+            const circleVal = fields[1] ? String(fields[1]).trim() : '';
+            const divVal = fields[2] ? String(fields[2]).trim() : '';
+            const nameVal = fields[3] ? String(fields[3]).trim() : '';
+            if (!isValidDataRow(firstCol, circleVal, divVal, nameVal)) continue;
             if (seenSlNos.has(firstCol)) continue; // Avoid duplicate serial numbers or subtotals
             seenSlNos.add(firstCol);
             records.push({
                 slNo: firstCol,
-                circle: fields[1] ? String(fields[1]).trim() : '',
-                division: fields[2] ? String(fields[2]).trim() : '',
-                name: fields[3] ? String(fields[3]).trim() : '',
+                circle: circleVal,
+                division: divVal,
+                name: nameVal,
                 notifiedArea: fields[4] ? String(fields[4]).trim() : '',
                 controlArea: fields[5] ? String(fields[5]).trim() : '',
                 revisedName: fields[6] ? String(fields[6]).trim() : '',
