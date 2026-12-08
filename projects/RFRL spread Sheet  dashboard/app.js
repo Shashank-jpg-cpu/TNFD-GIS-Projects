@@ -509,8 +509,10 @@ function renderKPICards() {
     dataset.forEach(item => {
         const nArea = parseNumericArea(item.notifiedArea); // Column E: Notified Area (Ha)
         const cArea = parseNumericArea(item.controlArea);  // Column F: Area under control of Division (Ha) / Approved Area
+        const revArea = parseNumericArea(item.revisedArea); // Column H: Revised Area (Ha)
         const pArea = parseNumericArea(item.polygonArea);  // Column K: Polygon Area (Ha)
-        totalNotifiedArea += cArea; // Use Column F (Control Area) so shared RFs across divisions are never double-counted
+        const effectiveArea = cArea > 0 ? cArea : (revArea > 0 ? revArea : pArea);
+        totalNotifiedArea += effectiveArea; // Use Column F (or Revised/Polygon when Column F is 0) without double-counting shared RFs
         totalPolygonArea += pArea;
 
         const remarksUpper = (item.remarks || '').toUpperCase();
@@ -527,10 +529,10 @@ function renderKPICards() {
         // Remarks classification
         if (remarksUpper.includes('ADDED TO DATABASE')) {
             addedCount++;
-            addedArea += cArea; // Column F: Approved Area as requested
+            addedArea += effectiveArea; // Column F, or Revised/Polygon when Column F is 0
         } else if (remarksUpper.includes('REJECTED')) {
             rejectedCount++;
-            rejectedArea += cArea;
+            rejectedArea += effectiveArea;
         } else {
             pendingCount++;
         }
