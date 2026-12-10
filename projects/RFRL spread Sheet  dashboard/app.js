@@ -58,7 +58,6 @@ function isValidDataRow(slNo, circle, division, name) {
     const c = (circle || '').trim();
     const d = (division || '').trim();
     const n = (name || '').trim();
-    if (!c && !d && !n) return false; // Exclude blank rows (e.g. #1723)
     const combined = `${slNo} ${c} ${d} ${n}`;
     if (/\b(sub\s*total|grand\s*total|total)\b/i.test(combined)) return false; // Exclude any subtotal/total rows
     return true;
@@ -509,10 +508,8 @@ function renderKPICards() {
     dataset.forEach(item => {
         const nArea = parseNumericArea(item.notifiedArea); // Column E: Notified Area (Ha)
         const cArea = parseNumericArea(item.controlArea);  // Column F: Area under control of Division (Ha) / Approved Area
-        const revArea = parseNumericArea(item.revisedArea); // Column H: Revised Area (Ha)
         const pArea = parseNumericArea(item.polygonArea);  // Column K: Polygon Area (Ha)
-        const effectiveArea = cArea > 0 ? cArea : (revArea > 0 ? revArea : pArea);
-        totalNotifiedArea += effectiveArea; // Use Column F (or Revised/Polygon when Column F is 0) without double-counting shared RFs
+        totalNotifiedArea += cArea; // Pure Column F (Control Area) addition matching Excel SUM(F)
         totalPolygonArea += pArea;
 
         const remarksUpper = (item.remarks || '').toUpperCase();
@@ -529,10 +526,10 @@ function renderKPICards() {
         // Remarks classification
         if (remarksUpper.includes('ADDED TO DATABASE')) {
             addedCount++;
-            addedArea += effectiveArea; // Column F, or Revised/Polygon when Column F is 0
+            addedArea += cArea; // Pure Column F addition matching Excel SUM(F)
         } else if (remarksUpper.includes('REJECTED')) {
             rejectedCount++;
-            rejectedArea += effectiveArea;
+            rejectedArea += cArea;
         } else {
             pendingCount++;
         }
