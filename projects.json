@@ -19,10 +19,11 @@
         "entry":  "projects/Boundary_Alignment_Studio/index.html",
         "hasIndex":  true,
         "logo":  null,
-        "size":  "2.7 MB",
-        "fileCount":  11,
+        "size":  "1.5 MB",
+        "fileCount":  18,
         "tags":  [
-                     "Web App"
+                     "Web App",
+                     "GIS \u0026 Maps"
                  ]
     },
     {
@@ -32,8 +33,8 @@
         "entry":  "projects/division clip/index.html",
         "hasIndex":  true,
         "logo":  "projects/division clip/LOGO.jpeg",
-        "size":  "904.4 MB",
-        "fileCount":  30,
+        "size":  "1.1 GB",
+        "fileCount":  34,
         "tags":  [
                      "Web App",
                      "GIS \u0026 Maps"
@@ -61,6 +62,19 @@
         "logo":  null,
         "size":  "328 KB",
         "fileCount":  11,
+        "tags":  [
+                     "Web App"
+                 ]
+    },
+    {
+        "id":  "GIS_Verification_Portal",
+        "name":  "GIS_Verification_Portal",
+        "title":  "GIS Verification Portal — RF/RL Kml \u0026 TNGIS Generic viewer",
+        "entry":  "projects/GIS_Verification_Portal/index.html",
+        "hasIndex":  true,
+        "logo":  null,
+        "size":  "2 KB",
+        "fileCount":  1,
         "tags":  [
                      "Web App"
                  ]
@@ -171,8 +185,8 @@
         "entry":  "projects/RFRL spread Sheet  dashboard/index.html",
         "hasIndex":  true,
         "logo":  null,
-        "size":  "243 KB",
-        "fileCount":  8,
+        "size":  "1.8 MB",
+        "fileCount":  9,
         "tags":  [
                      "Web App",
                      "Excel / Data"
