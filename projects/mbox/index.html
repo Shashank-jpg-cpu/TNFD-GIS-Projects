@@ -881,6 +881,33 @@
 };
 
         const TAMIL_GEO_MAP = {
+            "CBEDIV": { division: "Coimbatore Division", key: "coimbatore" },
+            "SMMDIV": { division: "Sathyamangalam Division", key: "sathyamangalam" },
+            "HSNDIV": { division: "Hasanur Division", range: "Hasanur Range (STR)", key: "hasanur" },
+            "HASDIV": { division: "Hasanur Division", range: "Hasanur Range (STR)", key: "hasanur" },
+            "NLGDIV": { division: "Nilgiris Division", key: "nilgiri" },
+            "NILDIV": { division: "Nilgiris Division", key: "nilgiri" },
+            "GUDDIV": { division: "Gudalur Forest Division", key: "gudalur" },
+            "DHMDIV": { division: "Dharmapuri Division", key: "dharmapuri" },
+            "HOSDIV": { division: "Hosur Forest Division", key: "hosur" },
+            "SLMDIV": { division: "Salem Division", key: "salem" },
+            "TUPDIV": { division: "Tiruppur Division", key: "tiruppur" },
+            "DINDIV": { division: "Dindigul Forest Division", key: "dindigul" },
+            "MADDIV": { division: "Madurai Division", key: "dindigul" },
+            "THEDIV": { division: "Theni Division", key: "dindigul" },
+            "TNVDIV": { division: "Tirunelveli Division", key: "nellai" },
+            "TENDIV": { division: "Tenkasi Forest Division", key: "tenkasi" },
+            "KKMDIV": { division: "Kanyakumari Wildlife Division", key: "kanyakumari" },
+            "பெரியநாயக்கன்பாளையம்": { range: "Periyanaickenpalayam Range", division: "Coimbatore Division", key: "coimbatore" },
+            "ெப*யநாய": { range: "Periyanaickenpalayam Range", division: "Coimbatore Division", key: "coimbatore" },
+            "மதுக்கரை": { range: "Madukkarai Range", division: "Coimbatore Division", key: "coimbatore" },
+            "போலம்பட்டி": { range: "Bolampatti Range", division: "Coimbatore Division", key: "coimbatore" },
+            "மேட்டுப்பாளையம்": { range: "Mettupalayam Range", division: "Coimbatore Division", key: "coimbatore" },
+            "சிறுமுகை": { range: "Sirumugai Range", division: "Coimbatore Division", key: "coimbatore" },
+            "ேகாய-": { division: "Coimbatore Division", key: "coimbatore" },
+            "ேகாைவ": { division: "Coimbatore Division", key: "coimbatore" },
+            "ச	 யமQகல": { division: "Sathyamangalam Division", key: "sathyamangalam" },
+            "பவாSசாக": { range: "Bhavanisagar Range", division: "Sathyamangalam Division", key: "sathyamangalam" },
             'ஈரோடு': { division: 'Erode Division', range: 'Erode Range', key: 'erode' },
             'ஈேரா': { division: 'Erode Division', range: 'Erode Range', key: 'erode' },
             'ERDDIV': { division: 'Erode Division', range: 'Erode Range', key: 'erode' },
@@ -1050,7 +1077,7 @@
         // Extracts Decimal Degrees, DMS, DDM, N/E first, N/E last, colons, degree symbols & auto-swaps reversed pairs
         function extractGpsCoordinates(text) {
             if (!text || typeof text !== 'string') return null;
-            const clean = text.replace(/[\r\n]+/g, ' ');
+            const clean = text.replace(/[\r\n]+/g, ' ').replace(/\b(8|9|1[0-4]|7[6-9]|80|81),(\d{4,8})\b/g, '$1.$2');
 
             // 1. DMS format: e.g. 11°20'38.5"N, 76°45'12.2"E or 11 20 38 N, 76 45 12 E
             const dmsRegex = /(\d{1,2})\s*[°º]\s*(\d{1,2})\s*['′:]\s*([\d\.]+)\s*["″]?\s*([NnSs]?)[,\s/]*0?(\d{1,2})\s*[°º]\s*(\d{1,2})\s*['′:]\s*([\d\.]+)\s*["″]?\s*([EeWw]?)/i;
@@ -1733,10 +1760,12 @@
                     }
 
                     // Tamil geo map match
+                    const mainBodyForLoc = combined.split(/நகல்\s*:/i)[0] || combined;
+                    const geoSourceText = mainBodyForLoc.length > 20 ? mainBodyForLoc : combined;
                     if (!detectedLocKey) {
                         let locParts = [];
                         for (const [tamName, info] of Object.entries(TAMIL_GEO_MAP)) {
-                            if (combined.includes(tamName)) {
+                            if (geoSourceText.includes(tamName)) {
                                 if (info.location && !locParts.includes(info.location)) locParts.push(info.location);
                                 if (info.range && !locParts.includes(info.range)) locParts.push(info.range);
                                 if (info.division && !locParts.includes(info.division)) locParts.push(info.division);
@@ -1847,7 +1876,10 @@
                         }
                     }
 
-                    const existingIndex = activeReports.findIndex(r => r.subject.toLowerCase().trim() === subject.toLowerCase().trim());
+                    const existingIndex = activeReports.findIndex(r =>
+                        (file && file.name && r.pdf_filename && r.pdf_filename.toLowerCase() === file.name.toLowerCase()) ||
+                        r.subject.toLowerCase().trim() === subject.toLowerCase().trim()
+                    );
                     let isOverwrite = false;
                     let reportId = `REP-${String(activeReports.length + 1).padStart(3, '0')}`;
                     if (existingIndex !== -1) {
@@ -1930,7 +1962,10 @@
                     const category = document.getElementById('manual-category').value;
                     const subject = document.getElementById('manual-subject').value;
                     
-                    const existingIndex = activeReports.findIndex(r => r.subject.toLowerCase().trim() === subject.toLowerCase().trim());
+                    const existingIndex = activeReports.findIndex(r =>
+                        (file && file.name && r.pdf_filename && r.pdf_filename.toLowerCase() === file.name.toLowerCase()) ||
+                        r.subject.toLowerCase().trim() === subject.toLowerCase().trim()
+                    );
                     let reportId = existingIndex !== -1 ? activeReports[existingIndex].id : `REP-${String(activeReports.length + 1).padStart(3, '0')}`;
 
                     const rawIncDate = document.getElementById('manual-inc-date').value;
